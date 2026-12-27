@@ -1,0 +1,59 @@
+{
+  "title": "URL shortener",
+  "subtitle": "Generate compact identifiers, resolve redirects and expire links.",
+  "concept": "Separate short-code creation from the read-heavy redirect path; the mapping is a tiny but important source of truth.",
+  "flow": [
+    "Client",
+    "Create / resolve API",
+    "ID generator",
+    "URL store",
+    "Cache"
+  ],
+  "actions": [
+    {
+      "id": "create",
+      "label": "Create short link",
+      "description": "Generate a base62 code; TTL zero means no expiry.",
+      "fields": [
+        {
+          "name": "url",
+          "label": "Long URL",
+          "default": "https://example.com/articles/system-design",
+          "type": "text"
+        },
+        {
+          "name": "ttl",
+          "label": "TTL seconds",
+          "default": 30,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "resolve",
+      "label": "Resolve short link",
+      "description": "Return the HTTP redirect decision and count a click.",
+      "fields": [
+        {
+          "name": "slug",
+          "label": "Short code",
+          "default": "g8",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "advance",
+      "label": "Advance clock",
+      "description": "Simulate time passing without waiting.",
+      "fields": [
+        {
+          "name": "seconds",
+          "label": "Seconds",
+          "default": 31,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

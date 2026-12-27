@@ -1,0 +1,96 @@
+{
+  "title": "Social news feed",
+  "subtitle": "Fan out new posts to followers and paginate with stable cursors.",
+  "concept": "Separate the social graph and post store from materialized per-user timelines. An ordered cursor is stable as newer posts arrive.",
+  "flow": [
+    "Author",
+    "Post service",
+    "Social graph",
+    "Fanout worker",
+    "Timeline store"
+  ],
+  "actions": [
+    {
+      "id": "follow",
+      "label": "Follow author",
+      "description": "Create a follow relationship and backfill earlier posts.",
+      "fields": [
+        {
+          "name": "user",
+          "label": "Reader",
+          "default": "alice",
+          "type": "text"
+        },
+        {
+          "name": "author",
+          "label": "Author",
+          "default": "bob",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "post",
+      "label": "Publish post",
+      "description": "Insert the post into followers' precomputed inboxes.",
+      "fields": [
+        {
+          "name": "user",
+          "label": "Author",
+          "default": "bob",
+          "type": "text"
+        },
+        {
+          "name": "text",
+          "label": "Text",
+          "default": "Hello from Bob",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "label": "Read feed",
+      "description": "Use cursor 0 for the first page; then use next_cursor.",
+      "fields": [
+        {
+          "name": "user",
+          "label": "Reader",
+          "default": "alice",
+          "type": "text"
+        },
+        {
+          "name": "before",
+          "label": "Before post ID",
+          "default": 0,
+          "type": "number"
+        },
+        {
+          "name": "limit",
+          "label": "Page size",
+          "default": 2,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "unfollow",
+      "label": "Unfollow",
+      "description": "Remove the author's posts from this reader's timeline.",
+      "fields": [
+        {
+          "name": "user",
+          "label": "Reader",
+          "default": "alice",
+          "type": "text"
+        },
+        {
+          "name": "author",
+          "label": "Author",
+          "default": "bob",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}

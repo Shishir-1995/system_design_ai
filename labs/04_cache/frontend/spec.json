@@ -1,0 +1,59 @@
+{
+  "title": "LRU + TTL cache-aside",
+  "subtitle": "Observe cache hits, misses, eviction and invalidation.",
+  "concept": "The database is authoritative. A bounded cache speeds reads but must manage expiration, eviction and consistency with writes.",
+  "flow": [
+    "Read API",
+    "LRU / TTL cache",
+    "Database on miss",
+    "Populate cache",
+    "Response"
+  ],
+  "actions": [
+    {
+      "id": "read",
+      "label": "Read value",
+      "description": "Load from cache or the backing dataset.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Key",
+          "default": "a",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "label": "Write to database",
+      "description": "Update the source of truth and invalidate its cache entry.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Key",
+          "default": "a",
+          "type": "text"
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "default": "New Alpha",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "advance",
+      "label": "Advance clock",
+      "description": "Move simulated time forward to expire cached values.",
+      "fields": [
+        {
+          "name": "seconds",
+          "label": "Seconds",
+          "default": 11,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

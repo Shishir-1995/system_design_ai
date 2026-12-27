@@ -1,0 +1,52 @@
+{
+  "title": "Search autocomplete",
+  "subtitle": "Build an incremental prefix index and rank suggestions by popularity.",
+  "concept": "Prefix indexes make suggestions fast without scanning every term; ranking uses a deterministic tie-break.",
+  "flow": [
+    "Search box",
+    "Suggestion API",
+    "Prefix index",
+    "Rank top K",
+    "Results"
+  ],
+  "actions": [
+    {
+      "id": "suggest",
+      "label": "Suggest completions",
+      "description": "Return highest-score terms beginning with a prefix.",
+      "fields": [
+        {
+          "name": "prefix",
+          "label": "Prefix",
+          "default": "sys",
+          "type": "text"
+        },
+        {
+          "name": "limit",
+          "label": "Top K",
+          "default": 5,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "label": "Record popular query",
+      "description": "Increment a term's score and update its prefix index.",
+      "fields": [
+        {
+          "name": "term",
+          "label": "Search term",
+          "default": "system design ai",
+          "type": "text"
+        },
+        {
+          "name": "weight",
+          "label": "Score increase",
+          "default": 10,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

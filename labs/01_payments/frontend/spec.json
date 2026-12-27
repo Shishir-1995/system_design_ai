@@ -1,0 +1,71 @@
+{
+  "title": "UPI-style payment switch",
+  "subtitle": "Orchestrate a synthetic debit and credit across independent bank ledgers.",
+  "concept": "A lost response does not mean money has not moved. Retry with the same immutable transaction ID and reconcile authoritative bank state.",
+  "flow": [
+    "Payment app",
+    "PSP / switch",
+    "Payer bank",
+    "Beneficiary bank",
+    "Reconciliation"
+  ],
+  "actions": [
+    {
+      "id": "pay",
+      "label": "Initiate payment",
+      "description": "Submit a simulated payment with an explicit failure mode.",
+      "fields": [
+        {
+          "name": "txn_id",
+          "label": "Transaction ID",
+          "default": "txn-001",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "label": "Amount in paise",
+          "default": 50000,
+          "type": "number"
+        },
+        {
+          "name": "scenario",
+          "label": "Scenario",
+          "default": "normal",
+          "type": "text",
+          "options": [
+            "normal",
+            "lose_debit_reply",
+            "lose_credit_reply",
+            "reject_credit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "label": "Reconcile transaction",
+      "description": "Resolve an uncertain result or compensate a confirmed credit rejection.",
+      "fields": [
+        {
+          "name": "txn_id",
+          "label": "Transaction ID",
+          "default": "txn-001",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "label": "Check transaction",
+      "description": "Read the known state without moving money.",
+      "fields": [
+        {
+          "name": "txn_id",
+          "label": "Transaction ID",
+          "default": "txn-001",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}

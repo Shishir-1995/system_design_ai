@@ -1,0 +1,72 @@
+{
+  "title": "Message queue & idempotent consumer",
+  "subtitle": "Publish, deliver, ACK, redeliver and dead-letter messages.",
+  "concept": "A consumer can commit an effect and crash before acknowledging the delivery. At-least-once delivery means processing must be idempotent.",
+  "flow": [
+    "Publisher",
+    "Ready queue",
+    "Delivery lease",
+    "Consumer / dedupe",
+    "ACK or DLQ"
+  ],
+  "actions": [
+    {
+      "id": "publish",
+      "label": "Publish message",
+      "description": "Create a unique message.",
+      "fields": [
+        {
+          "name": "payload",
+          "label": "Payload",
+          "default": "generate report",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "consume",
+      "label": "Consume one",
+      "description": "Commit a mock side effect but leave delivery unacknowledged.",
+      "fields": []
+    },
+    {
+      "id": "ack",
+      "label": "Acknowledge",
+      "description": "Remove an outstanding delivery.",
+      "fields": [
+        {
+          "name": "tag",
+          "label": "Delivery tag",
+          "default": 1,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "nack",
+      "label": "Reject/requeue",
+      "description": "Requeue until the attempt limit is reached.",
+      "fields": [
+        {
+          "name": "tag",
+          "label": "Delivery tag",
+          "default": 1,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "advance",
+      "label": "Expire leases",
+      "description": "Advance logical clock and redeliver expired messages.",
+      "fields": [
+        {
+          "name": "seconds",
+          "label": "Seconds",
+          "default": 11,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

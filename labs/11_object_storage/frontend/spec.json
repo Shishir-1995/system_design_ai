@@ -1,0 +1,59 @@
+{
+  "title": "Content-addressed object storage",
+  "subtitle": "Chunk objects, deduplicate blocks and verify reads using hashes.",
+  "concept": "Separate mutable object-name metadata from immutable content-addressed blocks; reference counts and integrity hashes govern lifecycle.",
+  "flow": [
+    "Object API",
+    "Chunker / hash",
+    "Chunk store",
+    "Metadata index",
+    "Read / verify"
+  ],
+  "actions": [
+    {
+      "id": "put",
+      "label": "Put object",
+      "description": "Chunk text payload and store unique blocks.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Object key",
+          "default": "a.txt",
+          "type": "text"
+        },
+        {
+          "name": "text",
+          "label": "Payload",
+          "default": "ABCDEFGHABCDEFGH",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "get",
+      "label": "Get object",
+      "description": "Reassemble and verify its content hash.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Object key",
+          "default": "a.txt",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "label": "Delete object",
+      "description": "Remove metadata and unreferenced chunks.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Object key",
+          "default": "a.txt",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}

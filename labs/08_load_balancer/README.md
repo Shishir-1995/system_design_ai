@@ -1,0 +1,50 @@
+# Layer-7 load balancer
+
+Route requests across healthy upstreams using two scheduling policies.
+
+## Run from the repository root
+
+```bash
+python labs/08_load_balancer/backend.py
+```
+
+Open **http://127.0.0.1:8108** to see the interactive frontend. Python 3.10+ and standard library only. The JSON result, internal state and event trace update after each action.
+
+## How it works
+
+1. The three simulated servers have weights 1, 2 and 1.
+2. Round-robin distributes across healthy nodes; weighted least connections selects the smallest active/weight value.
+3. Mark unhealthy to exclude a node from new traffic. Requests represent outstanding connections until manually completed.
+
+## Try it
+
+1. Dispatch six with round robin. Mark api-b down and dispatch another six.
+2. Complete connections and try weighted least connections; mark all down and observe 503.
+
+## API
+
+All labs expose `GET /api/spec`, `GET /api/state`, `POST /api/reset` and `POST /api/action` (envelope: `{"action": "<id>", "data": { ... }}`). The action definitions and their fields appear in [frontend/spec.json](frontend/spec.json). Invalid input returns HTTP 400; a simulated domain response may carry a separate modeled status.
+
+| Action | Purpose |
+| --- | --- |
+| `request` | Increase active connections on selected upstreams. |
+| `health` | Mark an upstream unavailable or recovered. |
+| `complete` | Reduce a node's active connections. |
+
+Example:
+
+```bash
+curl -s http://127.0.0.1:8108/api/state
+```
+
+Read [Architecture](ARCHITECTURE.md) and [FAQ](FAQ.md). From the root, run `python -m unittest discover -s tests -v` for automated tests.
+
+**Scope:** This is a local educational model, not a production service.
+
+### Example action
+
+```bash
+curl -s -X POST http://127.0.0.1:8108/api/action \
+  -H 'Content-Type: application/json' \
+  -d '{"action": "request", "data": {"algorithm": "round_robin", "count": 6}}'
+```

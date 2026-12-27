@@ -1,0 +1,46 @@
+{
+  "title": "Token-bucket rate limiter",
+  "subtitle": "Enforce a burst and sustained request rate per client.",
+  "concept": "Refill tokens with elapsed time, atomically consume one token per allowed request, and return HTTP 429 when exhausted.",
+  "flow": [
+    "Client APIs",
+    "Rate limiter",
+    "Per-key bucket",
+    "Allowed / 429",
+    "Service"
+  ],
+  "actions": [
+    {
+      "id": "request",
+      "label": "Send requests",
+      "description": "Batch requests at the current simulated instant.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Client key",
+          "default": "alice",
+          "type": "text"
+        },
+        {
+          "name": "count",
+          "label": "Requests",
+          "default": 7,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "advance",
+      "label": "Advance clock",
+      "description": "Refill all buckets by two tokens per second, up to five.",
+      "fields": [
+        {
+          "name": "seconds",
+          "label": "Seconds",
+          "default": 2,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

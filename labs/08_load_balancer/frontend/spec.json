@@ -1,0 +1,89 @@
+{
+  "title": "Layer-7 load balancer",
+  "subtitle": "Route requests across healthy upstreams using two scheduling policies.",
+  "concept": "Routing is policy-driven: distribute work fairly while excluding failed upstreams.",
+  "flow": [
+    "Client requests",
+    "Load balancer",
+    "Health / selection",
+    "API instances",
+    "Response"
+  ],
+  "actions": [
+    {
+      "id": "request",
+      "label": "Dispatch requests",
+      "description": "Increase active connections on selected upstreams.",
+      "fields": [
+        {
+          "name": "algorithm",
+          "label": "Algorithm",
+          "default": "round_robin",
+          "type": "text",
+          "options": [
+            "round_robin",
+            "weighted_least_connections"
+          ]
+        },
+        {
+          "name": "count",
+          "label": "Requests",
+          "default": 6,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "label": "Set health",
+      "description": "Mark an upstream unavailable or recovered.",
+      "fields": [
+        {
+          "name": "node",
+          "label": "Upstream",
+          "default": "api-a",
+          "type": "text",
+          "options": [
+            "api-a",
+            "api-b",
+            "api-c"
+          ]
+        },
+        {
+          "name": "status",
+          "label": "Health",
+          "default": "down",
+          "type": "text",
+          "options": [
+            "down",
+            "up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "label": "Complete requests",
+      "description": "Reduce a node's active connections.",
+      "fields": [
+        {
+          "name": "node",
+          "label": "Upstream",
+          "default": "api-a",
+          "type": "text",
+          "options": [
+            "api-a",
+            "api-b",
+            "api-c"
+          ]
+        },
+        {
+          "name": "count",
+          "label": "Connections completed",
+          "default": 2,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

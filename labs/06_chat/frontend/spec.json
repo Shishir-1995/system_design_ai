@@ -1,0 +1,108 @@
+{
+  "title": "Chat & room pub/sub",
+  "subtitle": "Join rooms, publish messages, reconnect and retrieve missed history.",
+  "concept": "Real-time delivery is a fast path; durable history and room sequence numbers recover missed messages.",
+  "flow": [
+    "Chat client",
+    "Gateway",
+    "Room service",
+    "Message log",
+    "Room subscribers"
+  ],
+  "actions": [
+    {
+      "id": "join",
+      "label": "Join/reconnect room",
+      "description": "Subscribe a client to a room.",
+      "fields": [
+        {
+          "name": "room",
+          "label": "Room",
+          "default": "engineering",
+          "type": "text"
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "default": "alice",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "label": "Send message",
+      "description": "Append and fan out a deduplicated room message.",
+      "fields": [
+        {
+          "name": "room",
+          "label": "Room",
+          "default": "engineering",
+          "type": "text"
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "default": "alice",
+          "type": "text"
+        },
+        {
+          "name": "message_id",
+          "label": "Client message ID",
+          "default": "msg-1",
+          "type": "text"
+        },
+        {
+          "name": "text",
+          "label": "Text",
+          "default": "Hello!",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "disconnect",
+      "label": "Disconnect",
+      "description": "Remove one live subscriber.",
+      "fields": [
+        {
+          "name": "room",
+          "label": "Room",
+          "default": "engineering",
+          "type": "text"
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "default": "alice",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "label": "Catch up",
+      "description": "Read messages after the client's last sequence.",
+      "fields": [
+        {
+          "name": "room",
+          "label": "Room",
+          "default": "engineering",
+          "type": "text"
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "default": "alice",
+          "type": "text"
+        },
+        {
+          "name": "after",
+          "label": "After sequence",
+          "default": 0,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

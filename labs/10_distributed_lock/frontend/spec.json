@@ -1,0 +1,108 @@
+{
+  "title": "Leases & fencing tokens",
+  "subtitle": "Demonstrate expired locks, contention and stale-writer protection.",
+  "concept": "A lease alone cannot stop a paused client from resuming after expiry. Monotonically increasing fencing tokens let downstream storage reject stale writers.",
+  "flow": [
+    "Worker",
+    "Lock service",
+    "Lease + epoch",
+    "Protected resource",
+    "Reject stale token"
+  ],
+  "actions": [
+    {
+      "id": "acquire",
+      "label": "Acquire lease",
+      "description": "Acquire if no live lease exists.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Resource",
+          "default": "report",
+          "type": "text"
+        },
+        {
+          "name": "owner",
+          "label": "Worker",
+          "default": "worker-a",
+          "type": "text"
+        },
+        {
+          "name": "ttl",
+          "label": "Lease TTL seconds",
+          "default": 5,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "label": "Fenced write",
+      "description": "Write with a matching active lease and epoch.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Resource",
+          "default": "report",
+          "type": "text"
+        },
+        {
+          "name": "owner",
+          "label": "Worker",
+          "default": "worker-a",
+          "type": "text"
+        },
+        {
+          "name": "token",
+          "label": "Fencing token",
+          "default": 1,
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "label": "New value",
+          "default": "v1",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "advance",
+      "label": "Advance clock",
+      "description": "Simulate a worker pause and lease expiry.",
+      "fields": [
+        {
+          "name": "seconds",
+          "label": "Seconds",
+          "default": 6,
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "label": "Release lease",
+      "description": "Release only using the current owner and token.",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Resource",
+          "default": "report",
+          "type": "text"
+        },
+        {
+          "name": "owner",
+          "label": "Worker",
+          "default": "worker-a",
+          "type": "text"
+        },
+        {
+          "name": "token",
+          "label": "Fencing token",
+          "default": 1,
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

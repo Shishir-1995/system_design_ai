@@ -1,0 +1,45 @@
+import { loadPyodide } from "./runtime/pyodide.mjs";
+
+let request;
+async function getText(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not load " + url.pathname);
+  return response.text();
+}
+async function init(labUrl) {
+  const base = new URL(labUrl);
+  const site = new URL("../../", base);
+  const py = await loadPyodide({indexURL: new URL("./runtime/", import.meta.url).href});
+  const paths = [
+    ["common/__init__.py", new URL("common/__init__.py", site)],
+    ["common/labkit.py", new URL("common/labkit.py", site)],
+    ["bridge.py", new URL("bridge.py", import.meta.url)],
+    ["labs/current/backend.py", new URL("backend.py", base)],
+    ["labs/current/frontend/spec.json", new URL("spec.json", base)]
+  ];
+  py.FS.mkdirTree("/site/common");
+  py.FS.mkdirTree("/site/labs/current/frontend");
+  await Promise.all(paths.map(async ([path, url]) =>
+    py.FS.writeFile("/site/" + path, await getText(url), {encoding: "utf8"})
+  ));
+  const manifest = JSON.parse(await getText(new URL("manifest.json", base)));
+  py.globals.set("lab_class", manifest.class_name);
+  py.runPython("import sys\nsys.path.insert(0, '/site')\nfrom bridge import open_lab\nrequest = open_lab('/site/labs/current/backend.py', lab_class)");
+  request = py.globals.get("request");
+}
+let ready;
+self.onmessage = async ({data}) => {
+  try {
+    if (data.type === "init") {
+      ready = init(data.labUrl);
+      await ready;
+      self.postMessage({id: data.id, ok: true});
+      return;
+    }
+    await ready;
+    const result = JSON.parse(request(data.path, JSON.stringify(data.body ?? null)));
+    self.postMessage({id: data.id, ...result});
+  } catch (err) {
+    self.postMessage({id: data.id, ok: false, error: String(err.message || err)});
+  }
+};

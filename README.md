@@ -69,3 +69,7 @@ These are educational examples, not production services. Data is synthetic and h
 - [RabbitMQ consumer acknowledgements and publisher confirms](https://www.rabbitmq.com/docs/confirms)
 - [HTTP Semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110)
 - [Redis eviction policies](https://redis.io/docs/latest/develop/reference/eviction/)
+
+## Browser-only GitHub Pages build
+
+The optional [Pages deployment](pages/README.md) prepares a unified catalog and all eleven interactive labs for static hosting. The existing Python domain logic runs in the browser via self-hosted Pyodide, while the local HTTP servers continue to work. Publication is disabled until explicitly approved.

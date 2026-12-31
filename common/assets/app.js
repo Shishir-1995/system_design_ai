@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const pretty = (data) => JSON.stringify(data, null, 2);
 async function request(path, body) {
+  if (window.pagesRequest) return window.pagesRequest(path, body);
   const response = await fetch(path, body === undefined ? {} : {
     method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body)
   });
@@ -33,7 +34,7 @@ async function perform(action, data) {
   try {
     const response=await request("/api/action",{action,data});
     $("response").textContent=pretty(response.result);
-    render(response); status("Request completed · inspect the state and trace below.");
+    render(response); status(window.pagesRequest ? "Simulation completed · inspect the state and trace below." : "Request completed · inspect the state and trace below.");
   } catch(err) { status(err.message,false); $("response").textContent=err.message; }
 }
 async function init() {

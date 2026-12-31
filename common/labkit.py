@@ -1,12 +1,9 @@
 """Tiny dependency-free HTTP harness for the local educational simulations."""
 from __future__ import annotations
-import argparse
 import json
 from copy import deepcopy
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import RLock
-from urllib.parse import urlparse
 
 class LabError(Exception):
     pass
@@ -51,6 +48,9 @@ class Lab:
         return deepcopy({"state": self.state(), "events": self.events})
 
 def serve(factory, directory, port):
+    import argparse
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from urllib.parse import urlparse
     parser = argparse.ArgumentParser(description="Run a system design lab")
     parser.add_argument("--port", type=int, default=port)
     args = parser.parse_args()

@@ -18,7 +18,13 @@ python -m http.server 8000 --directory _site
 
 Open http://127.0.0.1:8000/. The build includes a catalog, each interactive lab, and its guide, architecture and FAQ. Markdown code blocks (including Mermaid sources) are displayed as code; the live component flow is shown in each lab.
 
-The first lab load downloads roughly 14 MB of Python/WebAssembly runtime assets from the site, then the browser may cache them. Each tab gets an isolated in-memory model; reloading or resetting loses its state. There is no real multi-user backend, financial connection, database, or external browser API.
+The first lab load per site release downloads roughly 14 MB of Python/WebAssembly runtime assets from the site, then the browser may cache them. Each tab gets an isolated in-memory model; reloading or resetting loses its state. There is no real multi-user backend, financial connection, database, or external browser API.
+
+### Returning visitors and release consistency
+
+The public catalog and lab/document URLs remain stable. The build calculates a SHA-256 release ID from its explicit source inputs and pinned runtime package lock. Every stylesheet, script, worker, Python module, spec, backend, manifest and Pyodide asset lives under `releases/<release-id>/`; the generated HTML refers directly to that ID. The worker resolves all its model files from its own release path, not the page's stable URL. A returning browser can therefore cache old files without mixing them with new JavaScript. `release.json` identifies the build for diagnostics and vendoring; no running lab fetches a mutable "latest" manifest.
+
+GitHub Pages serves static files with a cache lifetime, and only the latest release is included in each deployment. A cached HTML page from an older release may still work wholly from cache, or fail to load its removed assets; reload or follow its fresh-request link to get the current page. An old pre-fix HTML page cannot be repaired until the browser/CDN refreshes it. A fresh release also means the pinned runtime is downloaded once again. The local HTTP lab server remains unchanged.
 
 ## Publication gate (OFF by default)
 
@@ -40,7 +46,7 @@ References: https://docs.github.com/en/pages/getting-started-with-github-pages/u
 
 ## Workload verification
 
-The build includes the workload model and shared controls; the existing worker hosts an isolated load session in addition to the manual lab instance. No new runtime dependencies are required. The Python suite exercises all eleven profiles, both faults per profile, bounds, capacity, reproducibility, API routes and isolation. The WebAssembly smoke executes the generated bridge and verifies the challenge lifecycle. The worker smoke executes the generated worker in Node with file-fetch and message host adapters; it is not a real browser rendering test.
+The build includes the workload model and shared controls; the existing worker hosts an isolated load session in addition to the manual lab instance. No new runtime dependencies are required. The Python suite exercises all eleven profiles, both faults per profile, bounds, capacity, reproducibility, API routes and isolation, and validates that published HTML and runtime paths share one release. The WebAssembly smoke executes the generated bridge and verifies the challenge lifecycle. The worker smoke checks the client bootstrap and rejects any model fetch outside its release; it executes the generated worker in Node with file-fetch and message host adapters. This is not a real browser rendering test.
 
 For an optional real-browser test, use an **already installed** Playwright and Chromium executable after building and vendoring the runtime:
 

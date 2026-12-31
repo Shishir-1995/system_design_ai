@@ -1,7 +1,15 @@
 "use strict";
 (() => {
   const script = document.currentScript;
-  const worker = new Worker(new URL("worker.mjs", script.src), {type: "module"});
+  // Derive every runtime URL from this release-specific script, never from
+  // an unversioned lab page or a separately fetched "latest" manifest.
+  let worker;
+  try {
+    worker = new Worker(new URL("worker.mjs", script.src), {type: "module"});
+  } catch (error) {
+    window.pagesRequest = async () => { throw new Error("Browser runtime unavailable. Reload the lab to fetch the current release."); };
+    return;
+  }
   let next = 0;
   let failed;
   const pending = new Map();
@@ -13,7 +21,8 @@
     pending.clear();
     worker.terminate();
   }
-  worker.addEventListener("error", e => fail(e.message || "Browser runtime failed to load."));
+  worker.addEventListener("error", e => fail((e.message || "Browser runtime failed to load.") +
+    " Reload the lab to fetch the current release."));
   worker.addEventListener("message", ({data}) => {
     const call = pending.get(data.id);
     if (!call) return;
@@ -30,8 +39,7 @@
       worker.postMessage({id, ...message});
     });
   }
-  const labUrl = new URL("./", location.href).href;
-  const ready = send({type: "init", labUrl});
+  const ready = send({type: "init", labId: script.dataset.lab});
   // Attach immediately so early loading errors do not become unhandled rejections.
   ready.catch(() => {});
   window.pagesRequest = async (path, body) => {

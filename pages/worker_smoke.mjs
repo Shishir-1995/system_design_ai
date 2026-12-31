@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import {readFile, readdir} from "node:fs/promises";
 import {Worker, isMainThread, parentPort, workerData} from "node:worker_threads";
+import {runInNewContext} from "node:vm";
 
 if (!isMainThread) {
   globalThis.self = globalThis;
@@ -12,18 +13,50 @@ if (!isMainThread) {
   globalThis.fetch = async (input, options) => {
     const url = new URL(input.url ?? input);
     if (url.protocol !== "file:") return originalFetch(input, options);
+    // Model a returning visitor's populated old URL cache. The new worker
+    // must never fetch any of these obsolete, unversioned addresses.
+    if (!url.href.startsWith(workerData.releaseUrl))
+      throw new Error("Mixed-release asset request: " + url.href);
     try { return new Response(await readFile(url), {status:200}); }
     catch { return new Response("Not found", {status:404}); }
   };
   await import(workerData.workerUrl);
   parentPort.on("message", data => self.onmessage({data}));
 } else {
-  const site = new URL("../_site/", import.meta.url);
+  const output = new URL("../_site/", import.meta.url);
+  const {release} = JSON.parse(await readFile(new URL("release.json", output), "utf8"));
+  assert.match(release, /^[0-9a-f]{64}$/);
+  const site = new URL("releases/" + release + "/", output);
   const dirs = await readdir(new URL("labs/", site));
   assert.equal(dirs.length, 11);
+  // Exercise the real client bootstrap with a simulated returning visitor.
+  // Legacy cache keys must not be used even though the public page URL is stable.
+  const publicSite = new URL("https://example.test/system_design_ai/");
+  const publicRelease = new URL("releases/" + release + "/", publicSite);
+  const clientUrl = new URL("assets/client.js", publicRelease);
+  let initMessage;
+  class FakeWorker {
+    constructor(url, opts) {
+      assert.equal(url.href, new URL("assets/worker.mjs", publicRelease).href);
+      assert.equal(opts.type, "module");
+    }
+    addEventListener(name, cb) { if (name === "message") this.receive = cb; }
+    postMessage(msg) {
+      if (msg.type === "init") initMessage = msg;
+      queueMicrotask(() => this.receive({data:{id:msg.id,ok:true,data:"test response"}}));
+    }
+  }
+  const script = await readFile(new URL("assets/client.js", site), "utf8");
+  const window = {};
+  runInNewContext(script, {document:{currentScript:{src:clientUrl.href,dataset:{lab:dirs[0]}}},
+    window, Worker:FakeWorker, URL, setTimeout, clearTimeout});
+  assert.equal(initMessage.labId, dirs[0]);
+  assert.equal(await window.pagesRequest("/api/load/spec"), "test response");
+  console.log("RELEASE CLIENT PASS", release);
   for (const dir of dirs.sort()) {
     const worker = new Worker(new URL(import.meta.url), {workerData: {
-      workerUrl: new URL("assets/worker.mjs", site).href
+      workerUrl: new URL("assets/worker.mjs", site).href,
+      releaseUrl: site.href
     }});
     let next = 0;
     function call(data) {
@@ -41,7 +74,7 @@ if (!isMainThread) {
       });
     }
     try {
-      const init = await call({type:"init", labUrl:new URL("labs/"+dir+"/",site).href});
+      const init = await call({type:"init", labId:dir});
       assert.equal(init.ok,true,init.error);
       const request = (path,body) => call({type:"request",path,body});
       const spec = await request("/api/load/spec");

@@ -193,5 +193,6 @@
     setBusy(false);
     statusText("Ready to simulate.");
   }
-  initLoad().catch(error => statusText("Workload controls unavailable: " + error.message, false));
+  initLoad().catch(error => statusText("Workload controls unavailable: " + error.message +
+    (error.message === "Unknown simulation route" ? ". The browser may have cached an older runtime. Reload the lab to fetch the current release." : ""), false));
 })();

@@ -73,3 +73,13 @@ These are educational examples, not production services. Data is synthetic and h
 ## Browser-only GitHub Pages build
 
 The optional [Pages deployment](pages/README.md) prepares a unified catalog and all eleven interactive labs for static hosting. The existing Python domain logic runs in the browser via self-hosted Pyodide, while the local HTTP servers continue to work. Publication is disabled until explicitly approved.
+
+## Mock load and debugging challenges
+
+Every lab includes a separate bounded workload model with configurable requests/sec (1–120), modeled duration (1–20 seconds), workers (1–8), lab-specific workload mix (0–100%) and a reproducible 32-bit seed. The optional debugging challenge selects one of two lab-specific behavioral faults using the seed. Run a healthy workload, compare a matching healthy baseline within a challenge, examine per-second arrival cohorts and sampled traces, choose a diagnosis, check it, get up to two hints, or explicitly reveal the answer.
+
+These are **educational discrete-event simulations, not measured benchmarks**. There are at most 2,400 arrivals, 64 waiting requests and 500 ms maximum admission wait. Each accepted request's modeled effect is evaluated in arrival order, then assigned illustrative service time on a logical worker pool. Successful throughput uses the modeled arrival window plus drain time. P50/P95 include admitted outcomes, not queue drops. Policy rejections (such as rate limits or lock contention) are separate from model errors. Domain counters describe observed synthetic outcomes, not necessarily successful responses. No real clock, load generator, external services or persistent user data are involved.
+
+Workload state is separate from manual experiments. Reset workload clears its results, hints, reveal and settings without touching manual state. Same settings and seed reproduce observations; changing the seed can select a different fault. Challenges hide the selected diagnosis in the UI and API observations until explicit reveal; this is educational, not a security boundary because static client code is inspectable.
+
+Run the Python suite and the Pages build/WebAssembly and worker smoke tests as described in [Pages deployment](pages/README.md).

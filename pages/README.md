@@ -12,6 +12,7 @@ npm ci --prefix pages --ignore-scripts --no-audit --no-fund
 python pages/build.py
 python pages/vendor_runtime.py
 node pages/smoke.mjs
+node pages/worker_smoke.mjs
 python -m http.server 8000 --directory _site
 ```
 
@@ -35,3 +36,16 @@ Expected site: https://shishir-1995.github.io/system_design_ai/ (not yet publish
 The workflow builds and tests on PRs but uploads/deploys only on main when the explicit flag is true. Disable the flag to stop further deployments; unpublish the existing Pages site separately to remove public access.
 
 References: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages and https://pyodide.org/en/0.27.7/usage/downloading-and-deploying.html.
+
+
+## Workload verification
+
+The build includes the workload model and shared controls; the existing worker hosts an isolated load session in addition to the manual lab instance. No new runtime dependencies are required. The Python suite exercises all eleven profiles, both faults per profile, bounds, capacity, reproducibility, API routes and isolation. The WebAssembly smoke executes the generated bridge and verifies the challenge lifecycle. The worker smoke executes the generated worker in Node with file-fetch and message host adapters; it is not a real browser rendering test.
+
+For an optional real-browser test, use an **already installed** Playwright and Chromium executable after building and vendoring the runtime:
+
+```sh
+CHROMIUM_EXECUTABLE=/path/to/existing/chromium python tests/browser_flow.py
+```
+
+It checks all eleven browser pages under the project-path prefix at mobile width: manual controls, workload run, seeded rerun, compare, hint, check, reveal, reset, isolation, and architecture navigation. It checks page errors and outbound URLs. No automatic download or installation is performed by the test. A Chromium installation is required to actually run it.

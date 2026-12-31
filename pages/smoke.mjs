@@ -14,6 +14,7 @@ async function mount(path, url) {
 }
 await mount("common/__init__.py", new URL("common/__init__.py", site));
 await mount("common/labkit.py", new URL("common/labkit.py", site));
+await mount("common/loadsim.py", new URL("common/loadsim.py", site));
 await mount("bridge.py", new URL("assets/bridge.py", site));
 py.runPython("import sys\nsys.path.insert(0, '/site')\nfrom bridge import open_lab");
 const dirs = (await readdir(new URL("labs/", site))).sort();
@@ -38,6 +39,29 @@ for (const dir of dirs) {
     assert.equal(call("/api/action", {action:"not-an-action"}).ok, false);
     assert.equal(call("/api/reset", {}).ok, true);
     assert.deepEqual(call("/api/state"), initial);
-    console.log("PASS", dir, action.id);
+    const workloadSpec = call("/api/load/spec").data;
+    const config = {...workloadSpec.defaults, challenge:true};
+    const run = call("/api/load/run", config);
+    assert.equal(run.ok, true, run.error);
+    assert.equal(run.data.result.metrics.offered, config.rate * config.duration);
+    assert.equal(run.data.challenge_active, true);
+    assert.equal(run.data.revealed, false);
+    for (const item of workloadSpec.diagnoses)
+      assert.equal(JSON.stringify(run.data).includes(item.label), false);
+    assert.equal(call("/api/load/hint", {}).data.hints_used, 1);
+    const a = call("/api/load/check", {choice:0}).data.correct;
+    const b = call("/api/load/check", {choice:1}).data.correct;
+    assert.notEqual(a,b);
+    const baseline = call("/api/load/baseline", {}).data;
+    assert.equal(baseline.config.challenge, false);
+    assert.notDeepEqual([run.data.result.metrics, run.data.result.counters], [baseline.metrics, baseline.counters], dir + " seeded fault must change observations");
+    const reveal = call("/api/load/reveal", {}).data;
+    assert.equal(reveal.diagnosis, workloadSpec.diagnoses[a ? 0 : 1].label);
+    assert.deepEqual(call("/api/load/run", config), run);
+    assert.deepEqual(call("/api/state"), initial);
+    assert.equal(call("/api/load/reset", {}).data.result, null);
+    assert.equal(call("/api/load/reveal", {}).ok, false);
+    assert.equal(call("/api/load/run", {...config, rate:121}).ok, false);
+    console.log("PASS", dir, action.id, "workload, hidden fault, baseline, seed, reset");
   } finally { invoke.destroy(); }
 }

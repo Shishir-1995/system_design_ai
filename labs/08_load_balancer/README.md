@@ -48,3 +48,9 @@ curl -s -X POST http://127.0.0.1:8108/api/action \
   -H 'Content-Type: application/json' \
   -d '{"action": "request", "data": {"algorithm": "round_robin", "count": 6}}'
 ```
+
+## Mock workload and debugging challenge
+
+Change long-request share to model a mix of 75 ms and 15 ms upstream demand. Inspect per-upstream routing, waiting time and failed responses. The upstream counters describe a three-node illustrative scheduler.
+
+Configure modeled arrival rate, duration, worker count, workload mix and seed in the Mock load section. Run a healthy baseline or enable a seeded hidden challenge; compare observations, request hints, check a diagnosis, or reveal the cause. Use the same seed and configuration to reproduce; choose New random seed to vary traffic and possibly the fault. Workload reset is independent of manual experiments. Results are synthetic illustrations, not performance benchmarks.

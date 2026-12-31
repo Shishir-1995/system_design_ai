@@ -170,7 +170,7 @@ class HttpSmokeTests(unittest.TestCase):
                             time.sleep(0.05)
                     else:
                         self.fail("Lab did not start")
-                    for route in ["/","/assets/app.js","/assets/style.css","/api/state"]:
+                    for route in ["/","/assets/app.js","/assets/style.css","/assets/load.js","/assets/load.css","/api/state","/api/load/spec","/api/load/state"]:
                         with urlopen(base+route,timeout=2) as response:
                             self.assertEqual(response.status,200)
                             self.assertTrue(response.read())
@@ -182,6 +182,24 @@ class HttpSmokeTests(unittest.TestCase):
                         self.assertIn("result",data)
                         self.assertIn("state",data)
                         self.assertIn("events",data)
+                    # Exercise the new load API alongside the manual HTTP state.
+                    with urlopen(base+"/api/load/spec", timeout=2) as response:
+                        cfg = json.load(response)["defaults"]
+                    cfg["challenge"] = True
+                    def load_call(action, body):
+                        req = Request(base+"/api/load/"+action, data=json.dumps(body).encode(),
+                                      headers={"Content-Type":"application/json"}, method="POST")
+                        with urlopen(req, timeout=2) as response: return json.load(response)
+                    workload = load_call("run", cfg)
+                    self.assertTrue(workload["challenge_active"])
+                    self.assertEqual(workload["result"]["metrics"]["offered"], cfg["rate"]*cfg["duration"])
+                    self.assertIn("hint",load_call("hint", {}))
+                    self.assertIn("correct",load_call("check", {"choice":0}))
+                    self.assertIn("diagnosis",load_call("reveal", {}))
+                    self.assertFalse(load_call("baseline", {})["config"]["challenge"])
+                    self.assertIsNone(load_call("reset", {})["result"])
+                    with urlopen(base+"/api/state", timeout=2) as response:
+                        self.assertEqual(json.load(response)["state"], data["state"])
                     invalid=Request(base+"/api/action",data=b'{"action":"bogus"}',headers={"Content-Type":"application/json"},method="POST")
                     with self.assertRaises(HTTPError) as ctx: urlopen(invalid,timeout=2)
                     self.assertEqual(ctx.exception.code,400)

@@ -48,3 +48,9 @@ curl -s -X POST http://127.0.0.1:8104/api/action \
   -H 'Content-Type: application/json' \
   -d '{"action": "read", "data": {"key": "a"}}'
 ```
+
+## Mock workload and debugging challenge
+
+Change hot-read share to compare locality with cold-key churn. The workload uses a ten-entry LRU with a modeled five-second TTL. Inspect cache hits, origin reads, and returned-key correctness.
+
+Configure modeled arrival rate, duration, worker count, workload mix and seed in the Mock load section. Run a healthy baseline or enable a seeded hidden challenge; compare observations, request hints, check a diagnosis, or reveal the cause. Use the same seed and configuration to reproduce; choose New random seed to vary traffic and possibly the fault. Workload reset is independent of manual experiments. Results are synthetic illustrations, not performance benchmarks.

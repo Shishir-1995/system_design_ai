@@ -1,0 +1,35 @@
+#load-lab {margin-top:44px;padding-top:8px;border-top:1px solid var(--line)}
+#load-lab [hidden] {display:none !important}
+#load-lab h2 {font-size:clamp(24px,4vw,32px)}
+.load-form fieldset {border:0;padding:0;margin:0;min-width:0}
+.load-form legend {font-size:17px;font-weight:700;margin-bottom:8px}
+.load-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 18px}
+.load-check {display:flex;gap:10px;align-items:center;margin:16px 0}
+.load-check input {width:18px;height:18px;margin:0;accent-color:var(--accent);flex:none}
+.load-muted {font-size:13px;color:var(--muted);line-height:1.55}
+.load-results {margin-top:24px}
+.load-kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;margin:12px 0}
+.load-kpi {display:flex;flex-direction:column;gap:8px}
+.load-kpi span {font-size:13px;color:var(--muted)}
+.load-kpi strong {font-size:28px;color:var(--accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.load-table-wrap {overflow:auto;margin:12px 0 20px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.load-table-wrap:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.load-table {border-collapse:collapse;font-size:13px;min-width:100%;font-variant-numeric:tabular-nums}
+.load-table caption {text-align:left;padding:14px 12px;font-size:15px;font-weight:700;color:#f1f4fb}
+.load-table th,.load-table td {padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.load-table thead th {color:var(--accent);background:#17233a}
+.load-table tbody th {font-weight:600}
+.load-table td {overflow-wrap:anywhere}
+.load-table td:last-child {min-width:96px;max-width:360px}
+.load-detail {margin-top:15px}
+.load-detail summary {cursor:pointer;font-weight:700;outline-offset:5px}
+.load-detail summary:focus-visible {outline:2px solid var(--blue)}
+.load-detail .load-table-wrap {margin-bottom:0}
+.load-diagnosis {margin-top:16px}
+.load-diagnosis select {max-width:500px}
+.load-diagnosis li {color:var(--muted);margin:8px 0}
+.load-answer {margin-top:12px;border-left:3px solid var(--accent);padding:8px 14px;background:#10192b}
+.load-answer h4 {margin:4px 0 8px;color:var(--accent)}
+.load-answer p {margin-bottom:4px}
+#load-status {min-height:24px;margin-top:10px}
+@media(max-width:550px){.load-form .toolbar button,.load-diagnosis .toolbar button{flex:1 1 140px}.load-table th,.load-table td{padding:8px}}

@@ -5,15 +5,19 @@ from pathlib import Path
 
 def open_lab(path, class_name):
     from common.labkit import LabError, require
+    from common.loadsim import LoadSession
     path = Path(path)
     spec = json.loads((path.parent / "frontend" / "spec.json").read_text())
     lab = runpy.run_path(str(path))[class_name]()
     actions = {action["id"] for action in spec["actions"]}
+    load = LoadSession(class_name)
 
     def request(route, body_json="null"):
         try:
             body = json.loads(body_json)
-            if route == "/api/spec":
+            if route.startswith("/api/load/"):
+                result = load.dispatch(route, body)
+            elif route == "/api/spec":
                 result = spec
             elif route == "/api/state":
                 result = lab.snapshot()

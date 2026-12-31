@@ -67,11 +67,11 @@ def render_doc(text):
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
-    for name in ("style.css", "app.js"):
+    for name in ("style.css", "app.js", "load.js", "load.css"):
         copy(ROOT / "common/assets" / name, OUT / "assets" / name)
     for name in ("portal.css", "client.js", "worker.mjs", "bridge.py"):
         copy(ROOT / "pages" / name, OUT / "assets" / name)
-    for name in ("__init__.py", "labkit.py"):
+    for name in ("__init__.py", "labkit.py", "loadsim.py"):
         copy(ROOT / "common" / name, OUT / "common" / name)
     cards = []
     for lab in sorted((ROOT / "labs").iterdir()):
@@ -89,6 +89,8 @@ def main():
         page = (lab / "frontend/index.html").read_text()
         page = page.replace('href="/assets/style.css"', 'href="../../assets/style.css"><link rel="stylesheet" href="../../assets/portal.css"')
         page = page.replace('<script defer src="/assets/app.js"></script>', '<script defer src="../../assets/client.js"></script><script defer src="../../assets/app.js"></script>')
+        page = page.replace('href="/assets/load.css"', 'href="../../assets/load.css"')
+        page = page.replace('src="/assets/load.js"', 'src="../../assets/load.js"')
         page = page.replace("<main>", '<main><nav class="site-nav"><a href="../../">← All labs</a><span>Browser simulation</span></nav><p class="notice">Runs the original Python model in your browser. Data stays in this tab and is reset on reload.</p>', 1)
         page = page.replace('<h2>Experiment controls</h2>', '<nav class="lab-links"><a href="guide.html">Lab guide</a><a href="architecture.html">Architecture</a><a href="faq.html">Interview FAQs</a></nav><h2>Experiment controls</h2>')
         page = page.replace("Latest API response", "Latest simulation response").replace("Connecting…", "Loading Python runtime…")
@@ -103,7 +105,7 @@ def main():
     if not cards: raise ValueError("No labs found")
     body = f"""<nav class="site-nav"><a href="./">System Design AI</a><span>{len(cards)} hands-on labs</span></nav>
 <section class="hero-intro"><h1>Learn system design by doing.</h1>
-<p>Explore distributed systems through interactive experiments. Run requests, trigger failures, inspect state and trace every operation.</p>
+<p>Explore distributed systems through interactive experiments. Run requests, model load, diagnose faults, and inspect state and traces.</p>
 <p class="notice">No installation, accounts or API keys. Each lab runs an isolated educational Python simulation on your device.</p></section>
 <section aria-label="System design labs" class="catalog">{''.join(cards)}</section>
 <footer>Educational simulations, not production infrastructure. State is in-memory and local to each browser tab.</footer>"""

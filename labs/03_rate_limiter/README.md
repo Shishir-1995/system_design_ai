@@ -47,3 +47,9 @@ curl -s -X POST http://127.0.0.1:8103/api/action \
   -H 'Content-Type: application/json' \
   -d '{"action": "request", "data": {"key": "alice", "count": 7}}'
 ```
+
+## Mock workload and debugging challenge
+
+Change hot-client share to concentrate traffic on one key versus ten other clients. Each modeled bucket begins with eight tokens and refills eight per second. HTTP 429 is a normal policy rejection, not a service error.
+
+Configure modeled arrival rate, duration, worker count, workload mix and seed in the Mock load section. Run a healthy baseline or enable a seeded hidden challenge; compare observations, request hints, check a diagnosis, or reveal the cause. Use the same seed and configuration to reproduce; choose New random seed to vary traffic and possibly the fault. Workload reset is independent of manual experiments. Results are synthetic illustrations, not performance benchmarks.

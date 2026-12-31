@@ -57,6 +57,8 @@ def serve(factory, directory, port):
     directory = Path(directory)
     common = Path(__file__).parent
     lab = factory()
+    from common.loadsim import LoadSession
+    load = LoadSession(factory.__name__)
     spec = json.loads((directory / "frontend" / "spec.json").read_text())
     actions = {a["id"] for a in spec["actions"]}
 
@@ -76,10 +78,15 @@ def serve(factory, directory, port):
             path = urlparse(self.path).path
             files = {"/": (directory/"frontend"/"index.html", "text/html"),
                      "/assets/style.css": (common/"assets"/"style.css", "text/css"),
-                     "/assets/app.js": (common/"assets"/"app.js", "application/javascript")}
+                     "/assets/app.js": (common/"assets"/"app.js", "application/javascript"),
+                     "/assets/load.js": (common/"assets"/"load.js", "application/javascript"),
+                     "/assets/load.css": (common/"assets"/"load.css", "text/css")}
             if path in files:
                 file, mime = files[path]
                 return self.response(200, file.read_bytes(), mime)
+            if path in ("/api/load/spec", "/api/load/state"):
+                with lab.lock:
+                    return self.response(200, load.dispatch(path))
             if path == "/api/spec":
                 return self.response(200, spec)
             if path == "/api/state":
@@ -89,7 +96,8 @@ def serve(factory, directory, port):
 
         def do_POST(self):
             path = urlparse(self.path).path
-            if path not in ("/api/action", "/api/reset"):
+            if path not in ("/api/action", "/api/reset", "/api/load/run", "/api/load/reset",
+                            "/api/load/check", "/api/load/hint", "/api/load/reveal", "/api/load/baseline"):
                 return self.response(404, {"error": "Not found"})
             try:
                 count = int(self.headers.get("Content-Length", 0))
@@ -98,6 +106,8 @@ def serve(factory, directory, port):
                 body = json.loads(self.rfile.read(count) or b"{}")
                 require(isinstance(body, dict), "Expected JSON object")
                 with lab.lock:
+                    if path.startswith("/api/load/"):
+                        return self.response(200, load.dispatch(path, body))
                     if path == "/api/reset":
                         lab.reset()
                         result = {"reset": True}

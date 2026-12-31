@@ -9,10 +9,13 @@ async function getText(url) {
 async function init(labUrl) {
   const base = new URL(labUrl);
   const site = new URL("../../", base);
-  const py = await loadPyodide({indexURL: new URL("./runtime/", import.meta.url).href});
+  const runtime = new URL("./runtime/", import.meta.url);
+  // Node-based worker smoke uses a local file URL; Pyodide infers its disk path.
+  const py = await loadPyodide(runtime.protocol === "file:" ? {} : {indexURL: runtime.href});
   const paths = [
     ["common/__init__.py", new URL("common/__init__.py", site)],
     ["common/labkit.py", new URL("common/labkit.py", site)],
+    ["common/loadsim.py", new URL("common/loadsim.py", site)],
     ["bridge.py", new URL("bridge.py", import.meta.url)],
     ["labs/current/backend.py", new URL("backend.py", base)],
     ["labs/current/frontend/spec.json", new URL("spec.json", base)]

@@ -48,3 +48,9 @@ curl -s -X POST http://127.0.0.1:8102/api/action \
   -H 'Content-Type: application/json' \
   -d '{"action": "create", "data": {"url": "https://example.com/articles/system-design", "ttl": 30}}'
 ```
+
+## Mock workload and debugging challenge
+
+Change redirect share to shift the mix between existing-link reads and new mappings. Inspect redirect latency, backing-store lookups, links created and mapping conflicts.
+
+Configure modeled arrival rate, duration, worker count, workload mix and seed in the Mock load section. Run a healthy baseline or enable a seeded hidden challenge; compare observations, request hints, check a diagnosis, or reveal the cause. Use the same seed and configuration to reproduce; choose New random seed to vary traffic and possibly the fault. Workload reset is independent of manual experiments. Results are synthetic illustrations, not performance benchmarks.

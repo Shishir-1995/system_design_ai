@@ -3,6 +3,8 @@ const $ = (id) => document.getElementById(id);
 const pretty = (data) => JSON.stringify(data, null, 2);
 async function request(path, body) {
   if (window.pagesRequest) return window.pagesRequest(path, body);
+  if (document.documentElement.hasAttribute("data-pages"))
+    throw new Error("Browser runtime unavailable. Reload the lab to fetch the current release.");
   const response = await fetch(path, body === undefined ? {} : {
     method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body)
   });

@@ -2,11 +2,15 @@ import ast
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urljoin
 from common.labkit import LabError
 from common.loadsim import LoadSession, PROFILES, MAX_QUEUE, MAX_REQUESTS, MAX_WAIT_MS, TRACE_LIMIT, public_spec, simulate, validate
 from pages.bridge import open_lab
+from pages.build import release_id, release_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 # Each assertion is a domain-specific observed symptom, not just a label difference.
@@ -148,22 +152,68 @@ class SimulationTests(unittest.TestCase):
                 self.assertEqual(call("/api/state"), manual)
 
 class PagesBuildTests(unittest.TestCase):
+    def test_release_address_changes_when_source_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b = root / "bridge.py", root / "load.js"
+            a.write_text("old bridge")
+            b.write_text("old UI")
+            old = release_id([a, b], root)
+            self.assertEqual(old, release_id([b, a], root))
+            a.write_text("new bridge")
+            new = release_id([a, b], root)
+            self.assertNotEqual(old, new)
+            b.write_text("new UI")
+            self.assertNotEqual(new, release_id([a, b], root))
+
     def test_generated_assets_and_relative_urls(self):
         # Test the allowlisted generated output on a fresh build.
         subprocess.run([sys.executable, "pages/build.py"], cwd=ROOT, check=True, capture_output=True)
         out = ROOT/"_site"
-        self.assertTrue((out/"common/loadsim.py").is_file())
-        self.assertTrue((out/"assets/load.js").is_file())
-        self.assertTrue((out/"assets/load.css").is_file())
+        release = json.loads((out/"release.json").read_text())["release"]
+        labs = sorted(p for p in (ROOT/"labs").iterdir() if (p/"frontend/spec.json").is_file())
+        self.assertRegex(release, r"^[0-9a-f]{64}$")
+        self.assertEqual(release, release_id(release_inputs(labs)))
+        bundle = out/"releases"/release
+        self.assertTrue((bundle/"common/loadsim.py").is_file())
+        self.assertTrue((bundle/"assets/load.js").is_file())
+        self.assertTrue((bundle/"assets/load.css").is_file())
+        self.assertFalse((out/"assets").exists())
+        self.assertFalse((out/"common").exists())
         self.assertEqual(len(list((out/"labs").glob("*/index.html"))), 11)
         for p in (out/"labs").glob("*/index.html"):
             page = p.read_text()
             self.assertIn('id="load-lab"', page)
-            self.assertIn('src="../../assets/load.js"', page)
-            self.assertIn('href="../../assets/load.css"', page)
+            self.assertIn(f'src="../../releases/{release}/assets/load.js"', page)
+            self.assertIn(f'href="../../releases/{release}/assets/load.css"', page)
+            self.assertIn(f'data-lab="{p.parent.name}"', page)
             self.assertIn('id="actions"', page)
             self.assertIn('id="state"', page)
             self.assertTrue((p.parent/"guide.html").is_file())
+            for name in ("backend.py", "manifest.json", "spec.json"):
+                self.assertTrue((bundle/"labs"/p.parent.name/name).is_file())
+                self.assertFalse((p.parent/name).exists())
+        # Every published HTML (including docs) points to exactly the same
+        # release using relative URLs, not the legacy cache keys.
+        class AssetLinks(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.urls = []
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "script" and "src" in attrs:
+                    self.urls.append(attrs["src"])
+                if tag == "link" and attrs.get("rel") == "stylesheet":
+                    self.urls.append(attrs["href"])
+        for path in out.rglob("*.html"):
+            parser = AssetLinks()
+            parser.feed(path.read_text())
+            base = "https://example.test/system_design_ai/" + path.relative_to(out).as_posix()
+            self.assertGreaterEqual(len(parser.urls), 2)
+            for value in parser.urls:
+                url = urljoin(base, value)
+                self.assertTrue(url.startswith(f"https://example.test/system_design_ai/releases/{release}/assets/"), url)
+                self.assertTrue((out/url.split("/system_design_ai/", 1)[1]).is_file(), url)
         self.assertNotIn("PAGES_PUBLICATION_APPROVED", (out/"index.html").read_text())
 
 if __name__ == "__main__":

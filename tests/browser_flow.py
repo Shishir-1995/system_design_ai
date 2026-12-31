@@ -3,6 +3,7 @@ Run after the Pages build/vendor steps: python tests/browser_flow.py
 Set CHROMIUM_EXECUTABLE to an existing binary if Playwright's bundled one is absent.
 """
 import os
+import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -12,7 +13,10 @@ from threading import Thread
 def main():
     from playwright.sync_api import sync_playwright, expect
     site = Path(__file__).resolve().parents[1] / "_site"
-    if not (site / "assets/runtime/pyodide.asm.wasm").is_file():
+    if not (site / "release.json").is_file():
+        raise SystemExit("Build and vendor the existing Pyodide runtime first.")
+    release = json.loads((site / "release.json").read_text())["release"]
+    if not (site / "releases" / release / "assets/runtime/pyodide.asm.wasm").is_file():
         raise SystemExit("Build and vendor the existing Pyodide runtime first.")
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, *_): pass
@@ -29,9 +33,15 @@ def main():
                 browser = p.chromium.launch(executable_path=executable)
                 try:
                     page = browser.new_page(viewport={"width": 390, "height": 844})
-                    failures, outside = [], []
+                    failures, outside, mixed = [], [], []
                     page.on("pageerror", lambda e: failures.append(str(e)))
                     page.on("request", lambda r: outside.append(r.url) if not r.url.startswith(base) else None)
+                    # Any old code URL indicates possible reuse of cached bytes.
+                    page.on("request", lambda r: mixed.append(r.url) if
+                            r.url.startswith(base) and
+                            (r.url.startswith(base+"assets/") or r.url.startswith(base+"common/") or
+                             r.url.rsplit("/",1)[-1] in ("backend.py","spec.json","manifest.json") and
+                             not r.url.startswith(base+"releases/"+release+"/")) else None)
                     page.goto(base)
                     links = page.locator(".lab-card a").evaluate_all("(nodes) => nodes.map(a => a.href)")
                     assert len(links) == 11
@@ -81,6 +91,7 @@ def main():
                         print("BROWSER PASS", url)
                     assert not failures, failures
                     assert not outside, outside
+                    assert not mixed, mixed
                 finally:
                     browser.close()
         finally:

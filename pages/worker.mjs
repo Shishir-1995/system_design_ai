@@ -3,12 +3,14 @@ import { loadPyodide } from "./runtime/pyodide.mjs";
 let request;
 async function getText(url) {
   const response = await fetch(url);
-  if (!response.ok) throw new Error("Could not load " + url.pathname);
+  if (!response.ok) throw new Error("Could not load " + url.pathname + ". Reload the lab to fetch the current release.");
   return response.text();
 }
-async function init(labUrl) {
-  const base = new URL(labUrl);
-  const site = new URL("../../", base);
+async function init(labId) {
+  if (typeof labId !== "string" || !/^\d+_[a-z0-9_]+$/.test(labId))
+    throw new Error("Invalid lab ID. Reload the lab to fetch the current release.");
+  const site = new URL("../", import.meta.url);
+  const base = new URL("labs/" + labId + "/", site);
   const runtime = new URL("./runtime/", import.meta.url);
   // Node-based worker smoke uses a local file URL; Pyodide infers its disk path.
   const py = await loadPyodide(runtime.protocol === "file:" ? {} : {indexURL: runtime.href});
@@ -34,7 +36,7 @@ let ready;
 self.onmessage = async ({data}) => {
   try {
     if (data.type === "init") {
-      ready = init(data.labUrl);
+      ready = init(data.labId);
       await ready;
       self.postMessage({id: data.id, ok: true});
       return;

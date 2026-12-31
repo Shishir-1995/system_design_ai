@@ -4,7 +4,10 @@ import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { loadPyodide } from "pyodide";
 
-const site = new URL("../_site/", import.meta.url);
+const output = new URL("../_site/", import.meta.url);
+const {release} = JSON.parse(await readFile(new URL("release.json", output), "utf8"));
+assert.match(release, /^[0-9a-f]{64}$/);
+const site = new URL("releases/" + release + "/", output);
 const runtime = fileURLToPath(new URL("assets/runtime/", site));
 const py = await loadPyodide({indexURL: runtime});
 py.FS.mkdirTree("/site/common");
